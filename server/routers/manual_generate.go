@@ -286,7 +286,7 @@ func ManualGenerate(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		if err := database.AddRepositoryToDB(url, cleanedText); err != nil {
+		if err := database.AddRepositoryToDB(url, cleanedText, fetchMetadataForNewRepository(url)); err != nil {
 			log.Printf("Error adding repository to database for URL %s (error type: %s): %v", url, ErrorTypeProcessingError, err)
 			response.DontAdded = append(response.DontAdded, url)
 			response.ErrorDetails[url] = ErrorDetail{

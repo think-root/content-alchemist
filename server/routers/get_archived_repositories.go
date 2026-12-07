@@ -41,6 +41,8 @@ type getArchivedRepositoryItem struct {
 	DateAdded    *time.Time `json:"date_added"`
 	DatePosted   *time.Time `json:"date_posted"`
 	DateArchived time.Time  `json:"date_archived"`
+	Topics       []string   `json:"topics"`
+	Language     *string    `json:"language"`
 }
 
 type getArchivedRepositoriesResponse struct {
@@ -202,6 +204,8 @@ func GetArchivedRepositories(w http.ResponseWriter, r *http.Request) {
 			DateAdded:    repo.DateAdded,
 			DatePosted:   repo.DatePosted,
 			DateArchived: repo.DateArchived,
+			Topics:       repo.Topics,
+			Language:     repo.Language,
 		}
 	}
 

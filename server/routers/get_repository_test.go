@@ -14,7 +14,7 @@ func setupRepositoryTestDB(t *testing.T) {
 	t.Helper()
 
 	originalDB := database.DBThinkRoot
-	db, err := sql.Open("sqlite3", t.TempDir()+"/content-alchemist-test.db")
+	db, err := sql.Open(database.SQLiteDriverName, t.TempDir()+"/content-alchemist-test.db")
 	if err != nil {
 		t.Fatalf("failed to open test database: %v", err)
 	}
@@ -25,17 +25,7 @@ func setupRepositoryTestDB(t *testing.T) {
 		database.DBThinkRoot = originalDB
 	})
 
-	_, err = db.Exec(`
-		CREATE TABLE github_repositories (
-			id INTEGER PRIMARY KEY AUTOINCREMENT,
-			url TEXT NOT NULL UNIQUE,
-			text TEXT NOT NULL,
-			posted INTEGER NOT NULL DEFAULT 0,
-			date_added DATETIME,
-			date_posted DATETIME,
-			publish_priority INTEGER
-		)`)
-	if err != nil {
+	if err := database.EnsureSchema(); err != nil {
 		t.Fatalf("failed to create test schema: %v", err)
 	}
 }

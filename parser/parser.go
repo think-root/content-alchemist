@@ -239,9 +239,12 @@ func doRequestWithRetry(req *http.Request, maxRetries int) (*http.Response, erro
 			log.Printf("Request failed (attempt %d/%d), retrying in %v: %v", i+1, maxRetries, backoff, err)
 			time.Sleep(backoff)
 
-			// Recreate the request for retry (body might be consumed)
-			req, _ = http.NewRequest(req.Method, req.URL.String(), nil)
-			setBrowserHeaders(req)
+			// Recreate the request for retry (body might be consumed). Keep the
+			// original headers: resetting them to browser headers dropped the
+			// GitHub token and the API Accept header on every retry.
+			retryReq, _ := http.NewRequest(req.Method, req.URL.String(), nil)
+			retryReq.Header = req.Header.Clone()
+			req = retryReq
 		}
 	}
 

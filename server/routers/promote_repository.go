@@ -24,6 +24,8 @@ type promoteRepositoryResponse struct {
 	DateAdded       *time.Time `json:"date_added"`
 	DatePosted      *time.Time `json:"date_posted"`
 	PublishPriority *int64     `json:"publish_priority"`
+	Topics          []string   `json:"topics"`
+	Language        *string    `json:"language"`
 }
 
 func PromoteRepository(w http.ResponseWriter, r *http.Request) {
@@ -90,6 +92,8 @@ func PromoteRepository(w http.ResponseWriter, r *http.Request) {
 		DateAdded:       repo.DateAdded,
 		DatePosted:      repo.DatePosted,
 		PublishPriority: repo.PublishPriority,
+		Topics:          repo.Topics,
+		Language:        repo.Language,
 	}
 	server.RespondJSON(w, http.StatusOK, "ok", "Repository promoted to publish next", response)
 }

@@ -19,6 +19,8 @@ type ArchivedRepository struct {
 	DateAdded    *time.Time `json:"date_added"`
 	DatePosted   *time.Time `json:"date_posted"`
 	DateArchived time.Time  `json:"date_archived"`
+	Topics       []string   `json:"topics"`
+	Language     *string    `json:"language"`
 }
 
 func (ArchivedRepository) TableName() string {
@@ -59,7 +61,7 @@ type ArchivedFilter struct {
 	SortOrder string
 }
 
-const archivedColumns = "id, original_id, url, text, date_added, date_posted, date_archived"
+const archivedColumns = "id, original_id, url, text, date_added, date_posted, date_archived, topics, language"
 
 // ArchiveRepositories moves the given repositories from github_repositories into
 // archived_repositories. Only published repositories (posted = 1) can be
@@ -76,10 +78,10 @@ func ArchiveRepositories(identifiers []string, isID bool) ([]ArchivedRepository,
 	}
 	defer tx.Rollback()
 
-	selectQuery := "SELECT id, url, text, posted, date_added, date_posted FROM github_repositories WHERE url = ?"
+	selectQuery := "SELECT id, url, text, posted, date_added, date_posted, topics, language FROM github_repositories WHERE url = ?"
 	deleteQuery := "DELETE FROM github_repositories WHERE url = ?"
 	if isID {
-		selectQuery = "SELECT id, url, text, posted, date_added, date_posted FROM github_repositories WHERE id = ?"
+		selectQuery = "SELECT id, url, text, posted, date_added, date_posted, topics, language FROM github_repositories WHERE id = ?"
 		deleteQuery = "DELETE FROM github_repositories WHERE id = ?"
 	}
 
@@ -104,8 +106,10 @@ func ArchiveRepositories(identifiers []string, isID bool) ([]ArchivedRepository,
 			posted     int
 			dateAdded  *time.Time
 			datePosted *time.Time
+			topics     sql.NullString
+			language   sql.NullString
 		)
-		err := tx.QueryRow(selectQuery, identifier).Scan(&id, &url, &text, &posted, &dateAdded, &datePosted)
+		err := tx.QueryRow(selectQuery, identifier).Scan(&id, &url, &text, &posted, &dateAdded, &datePosted, &topics, &language)
 		if err == sql.ErrNoRows {
 			failures = append(failures, ArchiveFailure{
 				Identifier: identifier,
@@ -127,9 +131,14 @@ func ArchiveRepositories(identifiers []string, isID bool) ([]ArchivedRepository,
 			continue
 		}
 
+		decodedTopics, err := decodeTopics(topics)
+		if err != nil {
+			return nil, nil, fmt.Errorf("error reading topics of repository %s: %v", identifier, err)
+		}
+
 		result, err := tx.Exec(
-			"INSERT INTO archived_repositories (original_id, url, text, date_added, date_posted, date_archived) VALUES (?, ?, ?, ?, ?, ?)",
-			id, url, text, dateAdded, datePosted, now,
+			"INSERT INTO archived_repositories (original_id, url, text, date_added, date_posted, date_archived, topics, language) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+			id, url, text, dateAdded, datePosted, now, topics, language,
 		)
 		if err != nil {
 			return nil, nil, fmt.Errorf("error archiving repository %s: %v", identifier, err)
@@ -152,6 +161,8 @@ func ArchiveRepositories(identifiers []string, isID bool) ([]ArchivedRepository,
 			DateAdded:    dateAdded,
 			DatePosted:   datePosted,
 			DateArchived: now,
+			Topics:       decodedTopics,
+			Language:     nullableString(language),
 		})
 	}
 
@@ -180,7 +191,7 @@ func ArchiveRepositoriesOlderThan(days int, dryRun bool) ([]ArchivedRepository, 
 	defer tx.Rollback()
 
 	rows, err := tx.Query(`
-		SELECT id, url, text, date_added, date_posted
+		SELECT id, url, text, date_added, date_posted, topics, language
 		FROM github_repositories
 		WHERE posted = 1 AND date_posted IS NOT NULL AND julianday(date_posted) < julianday(?)
 		ORDER BY date_posted ASC
@@ -193,10 +204,18 @@ func ArchiveRepositoriesOlderThan(days int, dryRun bool) ([]ArchivedRepository, 
 	for rows.Next() {
 		var repo ArchivedRepository
 		var id int64
-		if err := rows.Scan(&id, &repo.URL, &repo.Text, &repo.DateAdded, &repo.DatePosted); err != nil {
+		var topics, language sql.NullString
+		if err := rows.Scan(&id, &repo.URL, &repo.Text, &repo.DateAdded, &repo.DatePosted, &topics, &language); err != nil {
 			rows.Close()
 			return nil, fmt.Errorf("error scanning repository to archive: %v", err)
 		}
+		decodedTopics, err := decodeTopics(topics)
+		if err != nil {
+			rows.Close()
+			return nil, fmt.Errorf("error reading topics of repository %d: %v", id, err)
+		}
+		repo.Topics = decodedTopics
+		repo.Language = nullableString(language)
 		originalID := id
 		repo.OriginalID = &originalID
 		candidates = append(candidates, repo)
@@ -215,9 +234,13 @@ func ArchiveRepositoriesOlderThan(days int, dryRun bool) ([]ArchivedRepository, 
 	for i := range candidates {
 		repo := &candidates[i]
 
+		topics, err := encodeTopics(repo.Topics)
+		if err != nil {
+			return nil, err
+		}
 		result, err := tx.Exec(
-			"INSERT INTO archived_repositories (original_id, url, text, date_added, date_posted, date_archived) VALUES (?, ?, ?, ?, ?, ?)",
-			*repo.OriginalID, repo.URL, repo.Text, repo.DateAdded, repo.DatePosted, now,
+			"INSERT INTO archived_repositories (original_id, url, text, date_added, date_posted, date_archived, topics, language) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+			*repo.OriginalID, repo.URL, repo.Text, repo.DateAdded, repo.DatePosted, now, topics, repo.Language,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("error archiving repository %d: %v", *repo.OriginalID, err)
@@ -322,9 +345,16 @@ func GetArchivedRepositories(filter ArchivedFilter) ([]ArchivedRepository, int, 
 	repositories := make([]ArchivedRepository, 0)
 	for rows.Next() {
 		var repo ArchivedRepository
-		if err := rows.Scan(&repo.ID, &repo.OriginalID, &repo.URL, &repo.Text, &repo.DateAdded, &repo.DatePosted, &repo.DateArchived); err != nil {
+		var topics, language sql.NullString
+		if err := rows.Scan(&repo.ID, &repo.OriginalID, &repo.URL, &repo.Text, &repo.DateAdded, &repo.DatePosted, &repo.DateArchived, &topics, &language); err != nil {
 			return nil, 0, fmt.Errorf("error scanning archived repository: %v", err)
 		}
+		decodedTopics, err := decodeTopics(topics)
+		if err != nil {
+			return nil, 0, fmt.Errorf("error reading topics of archived repository %d: %v", repo.ID, err)
+		}
+		repo.Topics = decodedTopics
+		repo.Language = nullableString(language)
 		repositories = append(repositories, repo)
 	}
 	if err := rows.Err(); err != nil {

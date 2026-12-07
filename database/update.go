@@ -42,7 +42,6 @@ func UpdatePostedStatusByURL(url string, posted bool) error {
 }
 
 func UpdateRepositoryTextByIDOrURL(identifier, text string, isID bool) (*GithubRepositories, error) {
-	var repo GithubRepositories
 	var query string
 
 	if isID {
@@ -50,26 +49,18 @@ func UpdateRepositoryTextByIDOrURL(identifier, text string, isID bool) (*GithubR
 			UPDATE github_repositories
 			SET text = ?
 			WHERE id = ?
-			RETURNING id, url, text, posted, date_added, date_posted, publish_priority
+			RETURNING id, url, text, posted, date_added, date_posted, publish_priority, topics, language
 		`
 	} else {
 		query = `
 			UPDATE github_repositories
 			SET text = ?
 			WHERE url = ?
-			RETURNING id, url, text, posted, date_added, date_posted, publish_priority
+			RETURNING id, url, text, posted, date_added, date_posted, publish_priority, topics, language
 		`
 	}
 
-	err := DBThinkRoot.QueryRow(query, text, identifier).Scan(
-		&repo.ID,
-		&repo.URL,
-		&repo.Text,
-		&repo.Posted,
-		&repo.DateAdded,
-		&repo.DatePosted,
-		&repo.PublishPriority,
-	)
+	repo, err := scanRepository(DBThinkRoot.QueryRow(query, text, identifier))
 
 	if err != nil {
 		if err.Error() == "sql: no rows in result set" {
@@ -95,7 +86,6 @@ func PromoteRepositoryToNextByIDOrURL(identifier string, isID bool) (*GithubRepo
 		return nil, fmt.Errorf("repository is already posted")
 	}
 
-	var repo GithubRepositories
 	var query string
 
 	if isID {
@@ -107,7 +97,7 @@ func PromoteRepositoryToNextByIDOrURL(identifier string, isID bool) (*GithubRepo
 				WHERE posted = 0
 			)
 			WHERE id = ? AND posted = 0
-			RETURNING id, url, text, posted, date_added, date_posted, publish_priority
+			RETURNING id, url, text, posted, date_added, date_posted, publish_priority, topics, language
 		`
 	} else {
 		query = `
@@ -118,19 +108,11 @@ func PromoteRepositoryToNextByIDOrURL(identifier string, isID bool) (*GithubRepo
 				WHERE posted = 0
 			)
 			WHERE url = ? AND posted = 0
-			RETURNING id, url, text, posted, date_added, date_posted, publish_priority
+			RETURNING id, url, text, posted, date_added, date_posted, publish_priority, topics, language
 		`
 	}
 
-	err = DBThinkRoot.QueryRow(query, identifier).Scan(
-		&repo.ID,
-		&repo.URL,
-		&repo.Text,
-		&repo.Posted,
-		&repo.DateAdded,
-		&repo.DatePosted,
-		&repo.PublishPriority,
-	)
+	repo, err := scanRepository(DBThinkRoot.QueryRow(query, identifier))
 	if err != nil {
 		if err == sql.ErrNoRows {
 			return nil, fmt.Errorf("repository is already posted")

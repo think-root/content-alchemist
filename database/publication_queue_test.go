@@ -28,6 +28,12 @@ func setupPublicationQueueTestDB(t *testing.T) {
 	if err := ensurePublicationQueueSchema(); err != nil {
 		t.Fatalf("failed to ensure publication queue schema: %v", err)
 	}
+	if err := ensureArchiveSchema(); err != nil {
+		t.Fatalf("failed to ensure archive schema: %v", err)
+	}
+	if err := ensureMetadataSchema(); err != nil {
+		t.Fatalf("failed to ensure metadata schema: %v", err)
+	}
 }
 
 func setupEmptyTestDB(t *testing.T) {

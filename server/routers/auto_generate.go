@@ -265,7 +265,7 @@ func AutoGenerate(w http.ResponseWriter, r *http.Request) {
 			continue
 		}
 
-		if err := database.AddRepositoryToDB(repo.URL, cleanedText); err != nil {
+		if err := database.AddRepositoryToDB(repo.URL, cleanedText, fetchMetadataForNewRepository(repo.URL)); err != nil {
 			log.Printf("Error adding repository to database for URL %s: %v", repo.URL, err)
 			response.DontAdded = append(response.DontAdded, repo.URL)
 			continue

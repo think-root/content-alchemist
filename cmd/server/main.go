@@ -36,6 +36,7 @@ func main() {
 		r.Post("/think-root/api/get-repository/", routers.GetRepository)
 		r.Post("/think-root/api/archive-repository/", routers.ArchiveRepository)
 		r.Post("/think-root/api/archive-old-repositories/", routers.ArchiveOldRepositories)
+		r.Post("/think-root/api/backfill-metadata/", routers.BackfillMetadata)
 		r.Post("/think-root/api/get-archived-repositories/", routers.GetArchivedRepositories)
 		r.Patch("/think-root/api/promote-repository/", routers.PromoteRepository)
 		r.Patch("/think-root/api/update-posted/", routers.UpdatePostedStatus)
