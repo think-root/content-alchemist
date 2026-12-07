@@ -521,7 +521,9 @@ Returns raw multilingual text segments in the original format, e.g., "===(en)tex
         "text": "Repository description here.",
         "date_added": "2025-03-20T15:30:45Z",
         "date_posted": null,
-        "publish_priority": null
+        "publish_priority": null,
+        "topics": ["cli", "rust"],
+        "language": "Rust"
       }
     ],
     "page": 1,
@@ -542,6 +544,8 @@ Additional Response Example (raw multilingual text):
 ```
 
 Note: This indicates raw multilingual text as stored.
+
+**Repository metadata:** `topics` (array of strings) and `language` (string) are the repository's GitHub topics and primary language, fetched from the GitHub API when the repository is added. `topics: null` means the metadata has not been fetched yet (GitHub was unreachable, or the repository was added before this field existed; see [/api/backfill-metadata/](#apibackfill-metadata)). `topics: []` means it was fetched and the repository has no topics, or GitHub no longer serves it. `language` is `null` when GitHub reports none.
 
 ### /api/update-posted/
 
@@ -622,7 +626,9 @@ curl -X PATCH \
     "text": "Repository description here.",
     "date_added": "2025-03-20T15:30:45Z",
     "date_posted": null,
-    "publish_priority": 7
+    "publish_priority": 7,
+    "topics": ["cli"],
+    "language": "Go"
   }
 }
 ```
@@ -1104,6 +1110,65 @@ On a dry run `archive_id` is `0` and `date_archived` is `null`, because nothing 
 }
 ```
 
+### /api/backfill-metadata/
+
+**Endpoint:** `/think-root/api/backfill-metadata/`
+
+**Method:** `POST`
+
+**Description:** Fetches GitHub topics and primary language for repositories that have none yet (`topics` is `null`), in `github_repositories` and, unless `include_archived` is `false`, in `archived_repositories`. A url present in both tables costs one GitHub request and is updated in both. Call it repeatedly until `remaining` is `0`. It stops early with `status: "partial"` when GitHub rate-limits the request or fewer than 10 requests are left in the GitHub quota, so set `GITHUB_TOKEN` (5000 requests an hour instead of 60). A repository GitHub no longer serves (404, 410, 451) is stored with `topics: []` and is not asked about again; other errors leave it for the next run. Only one backfill runs at a time.
+
+**Curl Example:**
+
+```bash
+curl -X POST \
+  'http://localhost:8080/think-root/api/backfill-metadata/' \
+  -H 'Authorization: Bearer <BEARER_TOKEN>' \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "limit": 50,
+    "include_archived": true,
+    "dry_run": false
+  }'
+```
+
+**Request Parameters:**
+
+| Parameter          | Type    | Required | Description                                                                 |
+| ------------------ | ------- | -------- | --------------------------------------------------------------------------- |
+| `limit`            | integer | No       | Repositories to fetch in this call, 1–200. Default `50`.                     |
+| `include_archived` | boolean | No       | Also fill archived repositories. Default `true`.                             |
+| `dry_run`          | boolean | No       | When `true`, lists the next `limit` urls in `pending` without calling GitHub. Default `false`. |
+
+**Status Codes:**
+
+- 200: Success (check `status`: `ok` or `partial`)
+- 400: Bad Request - invalid body or `limit` out of range
+- 401: Unauthorized - Invalid or missing Bearer token
+- 409: Conflict - a backfill is already running
+- 500: Internal Server Error - Database error
+
+**Success Response Example:**
+
+```json
+{
+  "status": "ok",
+  "message": "Fetched metadata for 48 repositories, 120 remaining",
+  "data": {
+    "status": "partial",
+    "dry_run": false,
+    "pending": [],
+    "updated": 47,
+    "not_found": 1,
+    "failed": [],
+    "remaining": 120,
+    "rate_limit_reset": "2026-12-07T15:00:00Z"
+  }
+}
+```
+
+`failed` lists urls that hit a transient error; they stay in `remaining`. `rate_limit_reset` is present only when GitHub reported when the limit resets.
+
 ### /api/get-archived-repositories/
 
 **Endpoint:** `/think-root/api/get-archived-repositories/`
@@ -1193,7 +1258,9 @@ All filters are combined with `AND`.
         "text": "Repository description here.",
         "date_added": "2025-03-20T15:30:45Z",
         "date_posted": "2025-03-25T09:00:00Z",
-        "date_archived": "2025-05-01T12:00:00Z"
+        "date_archived": "2025-05-01T12:00:00Z",
+        "topics": ["cli"],
+        "language": "Go"
       }
     ],
     "page": 1,
@@ -1204,7 +1271,7 @@ All filters are combined with `AND`.
 }
 ```
 
-`id` is the archive row id; `original_id` is the id the repository had in `github_repositories` before it was archived (it may be reused by a later, unrelated repository).
+`id` is the archive row id; `original_id` is the id the repository had in `github_repositories` before it was archived (it may be reused by a later, unrelated repository). `topics` and `language` move into the archive with the repository and mean the same as in [/api/get-repository/](#apiget-repository).
 
 **Error Response Examples:**
 

@@ -33,6 +33,9 @@ func setupArchiveTestDB(t *testing.T) {
 	if err := ensureArchiveSchema(); err != nil {
 		t.Fatalf("failed to ensure archive schema: %v", err)
 	}
+	if err := ensureMetadataSchema(); err != nil {
+		t.Fatalf("failed to ensure metadata schema: %v", err)
+	}
 }
 
 // insertPostedTestRepository inserts a published repository with an explicit
@@ -204,7 +207,7 @@ func TestArchivedRepositoryCanBeCollectedAgain(t *testing.T) {
 		t.Fatal("an archived url must not be treated as an existing repository")
 	}
 
-	if err := AddRepositoryToDB(url, "fresh description"); err != nil {
+	if err := AddRepositoryToDB(url, "fresh description", nil); err != nil {
 		t.Fatalf("failed to re-add archived repository: %v", err)
 	}
 	if count := countMainRepositories(t); count != 1 {

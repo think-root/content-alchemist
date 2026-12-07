@@ -46,6 +46,30 @@ type GithubRepositories struct {
 	DateAdded       *time.Time `json:"date_added"`
 	DatePosted      *time.Time `json:"date_posted"`
 	PublishPriority *int64     `json:"publish_priority"`
+	Topics          []string   `json:"topics"`
+	Language        *string    `json:"language"`
+}
+
+// repositoryColumns is the column list scanRepository expects, in its order.
+const repositoryColumns = "id, url, text, posted, date_added, date_posted, publish_priority, topics, language"
+
+type rowScanner interface {
+	Scan(dest ...any) error
+}
+
+func scanRepository(row rowScanner) (GithubRepositories, error) {
+	var repo GithubRepositories
+	var topics, language sql.NullString
+	if err := row.Scan(&repo.ID, &repo.URL, &repo.Text, &repo.Posted, &repo.DateAdded, &repo.DatePosted, &repo.PublishPriority, &topics, &language); err != nil {
+		return repo, err
+	}
+	decoded, err := decodeTopics(topics)
+	if err != nil {
+		return repo, err
+	}
+	repo.Topics = decoded
+	repo.Language = nullableString(language)
+	return repo, nil
 }
 
 func (GithubRepositories) TableName() string {
@@ -72,14 +96,8 @@ func init() {
 		log.Fatalf("Error enabling WAL mode: %v", err)
 	}
 
-	if err := createTableIfNotExists(); err != nil {
-		log.Fatalf("Error creating table: %v", err)
-	}
-	if err := ensurePublicationQueueSchema(); err != nil {
-		log.Fatalf("Error ensuring publication queue schema: %v", err)
-	}
-	if err := ensureArchiveSchema(); err != nil {
-		log.Fatalf("Error ensuring archive schema: %v", err)
+	if err := EnsureSchema(); err != nil {
+		log.Fatalf("Error preparing database schema: %v", err)
 	}
 
 	var userVersion int
@@ -102,6 +120,24 @@ func init() {
 	}
 
 	log.Printf("Successfully connected to SQLite database: %s", config.SQLITE_DB_PATH)
+}
+
+// EnsureSchema creates the tables and applies every additive migration. It is
+// safe to run on any existing database, and is what tests use to get the real schema.
+func EnsureSchema() error {
+	if err := createTableIfNotExists(); err != nil {
+		return fmt.Errorf("error creating table: %v", err)
+	}
+	if err := ensurePublicationQueueSchema(); err != nil {
+		return fmt.Errorf("error ensuring publication queue schema: %v", err)
+	}
+	if err := ensureArchiveSchema(); err != nil {
+		return fmt.Errorf("error ensuring archive schema: %v", err)
+	}
+	if err := ensureMetadataSchema(); err != nil {
+		return fmt.Errorf("error ensuring repository metadata schema: %v", err)
+	}
+	return nil
 }
 
 func createTableIfNotExists() error {

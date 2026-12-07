@@ -60,7 +60,7 @@ func GetRepository(limit int, offset int, posted *bool, sortBy string, sortOrder
 	}
 
 	// Build data query
-	dataQuery := fmt.Sprintf("SELECT id, url, text, posted, date_added, date_posted, publish_priority FROM github_repositories %s ORDER BY %s", whereClause, orderBy)
+	dataQuery := fmt.Sprintf("SELECT %s FROM github_repositories %s ORDER BY %s", repositoryColumns, whereClause, orderBy)
 
 	// Add LIMIT and OFFSET
 	if limit > 0 {
@@ -82,8 +82,7 @@ func GetRepository(limit int, offset int, posted *bool, sortBy string, sortOrder
 
 	// Scan results
 	for rows.Next() {
-		var repo GithubRepositories
-		err := rows.Scan(&repo.ID, &repo.URL, &repo.Text, &repo.Posted, &repo.DateAdded, &repo.DatePosted, &repo.PublishPriority)
+		repo, err := scanRepository(rows)
 		if err != nil {
 			return nil, 0, fmt.Errorf("error scanning repository: %v", err)
 		}
@@ -99,32 +98,12 @@ func GetRepository(limit int, offset int, posted *bool, sortBy string, sortOrder
 
 // GetRepositoryByIDOrURL retrieves a single repository by ID or URL
 func GetRepositoryByIDOrURL(identifier string, isID bool) (*GithubRepositories, error) {
-	var repo GithubRepositories
-	var query string
-
+	query := "SELECT " + repositoryColumns + " FROM github_repositories WHERE url = ?"
 	if isID {
-		query = `
-			SELECT id, url, text, posted, date_added, date_posted, publish_priority
-			FROM github_repositories
-			WHERE id = ?
-		`
-	} else {
-		query = `
-			SELECT id, url, text, posted, date_added, date_posted, publish_priority
-			FROM github_repositories
-			WHERE url = ?
-		`
+		query = "SELECT " + repositoryColumns + " FROM github_repositories WHERE id = ?"
 	}
 
-	err := DBThinkRoot.QueryRow(query, identifier).Scan(
-		&repo.ID,
-		&repo.URL,
-		&repo.Text,
-		&repo.Posted,
-		&repo.DateAdded,
-		&repo.DatePosted,
-		&repo.PublishPriority,
-	)
+	repo, err := scanRepository(DBThinkRoot.QueryRow(query, identifier))
 
 	if err != nil {
 		if err == sql.ErrNoRows {

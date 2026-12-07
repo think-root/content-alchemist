@@ -33,6 +33,8 @@ type getRepositoryItem struct {
 	DateAdded       *time.Time `json:"date_added"`
 	DatePosted      *time.Time `json:"date_posted"`
 	PublishPriority *int64     `json:"publish_priority"`
+	Topics          []string   `json:"topics"`
+	Language        *string    `json:"language"`
 }
 
 type getRepositoryResponse struct {
@@ -210,6 +212,8 @@ func getSingleRepository(w http.ResponseWriter, reqBody *getRepositoryRequestBod
 			DateAdded:       repo.DateAdded,
 			DatePosted:      repo.DatePosted,
 			PublishPriority: repo.PublishPriority,
+			Topics:          repo.Topics,
+			Language:        repo.Language,
 		}},
 		Page:       1,
 		PageSize:   1,
@@ -323,6 +327,8 @@ func GetRepository(w http.ResponseWriter, r *http.Request) {
 			DateAdded:       repo.DateAdded,
 			DatePosted:      repo.DatePosted,
 			PublishPriority: repo.PublishPriority,
+			Topics:          repo.Topics,
+			Language:        repo.Language,
 		}
 	}
 
