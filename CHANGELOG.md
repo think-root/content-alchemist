@@ -1,3 +1,15 @@
+# [3.10.0](https://github.com/think-root/content-alchemist/compare/v3.9.1...v3.10.0) (2026-12-07)
+
+
+### Bug Fixes
+
+* **parser:** keep request headers when retrying ([c869456](https://github.com/think-root/content-alchemist/commit/c8694563f068154c51c521987f52568c874fa8af))
+
+
+### Features
+
+* store GitHub topics and language for each repository ([f71d860](https://github.com/think-root/content-alchemist/commit/f71d8608e565d24261d9f41e2f340605d59aca51))
+
 ## [3.9.1](https://github.com/think-root/content-alchemist/compare/v3.9.0...v3.9.1) (2026-09-08)
 
 
