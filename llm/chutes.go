@@ -2,6 +2,7 @@ package llm
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -12,7 +13,7 @@ import (
 	"content-alchemist/config"
 )
 
-func Chutes(requestBody map[string]any) (string, error) {
+func Chutes(ctx context.Context, requestBody map[string]any) (string, error) {
 	apiKey := config.CHUTES_API_TOKEN
 	if apiKey == "" {
 		return "", fmt.Errorf("CHUTES_API_TOKEN is not set in configuration")
@@ -41,7 +42,7 @@ func Chutes(requestBody map[string]any) (string, error) {
 		return "", fmt.Errorf("failed to marshal request body: %w", err)
 	}
 
-	req, err := http.NewRequest("POST", "https://llm.chutes.ai/v1/chat/completions", bytes.NewBuffer(jsonData))
+	req, err := http.NewRequestWithContext(ctx, "POST", "https://llm.chutes.ai/v1/chat/completions", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return "", fmt.Errorf("failed to create HTTP request: %w", err)
 	}

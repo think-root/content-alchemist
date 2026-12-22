@@ -1,6 +1,7 @@
 package llm
 
 import (
+	"context"
 	"fmt"
 )
 
@@ -58,16 +59,16 @@ func prepareMessagesConfig(text string, config map[string]any) map[string]any {
 	return config
 }
 
-func ProcessWithProvider(text string, provider string, config map[string]any) (string, error) {
+func ProcessWithProvider(ctx context.Context, text string, provider string, config map[string]any) (string, error) {
 	switch provider {
 	case "mistral_api", "":
-		return MistralAPI(prepareMessagesConfig(text, config))
+		return MistralAPI(ctx, prepareMessagesConfig(text, config))
 	case "openai":
-		return OpenAI(prepareMessagesConfig(text, config))
+		return OpenAI(ctx, prepareMessagesConfig(text, config))
 	case "openrouter":
-		return OpenRouter(prepareMessagesConfig(text, config))
+		return OpenRouter(ctx, prepareMessagesConfig(text, config))
 	case "chutes":
-		return Chutes(prepareMessagesConfig(text, config))
+		return Chutes(ctx, prepareMessagesConfig(text, config))
 	default:
 		return "", fmt.Errorf("unsupported LLM provider: %s", provider)
 	}

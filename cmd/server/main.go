@@ -33,6 +33,7 @@ func main() {
 
 		r.Post("/think-root/api/manual-generate/", routers.ManualGenerate)
 		r.Post("/think-root/api/auto-generate/", routers.AutoGenerate)
+		r.Post("/think-root/api/test-llm/", routers.TestLLM)
 		r.Post("/think-root/api/get-repository/", routers.GetRepository)
 		r.Post("/think-root/api/archive-repository/", routers.ArchiveRepository)
 		r.Post("/think-root/api/archive-old-repositories/", routers.ArchiveOldRepositories)

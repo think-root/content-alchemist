@@ -6,6 +6,7 @@ import (
 	"content-alchemist/llm"
 	"content-alchemist/parser"
 	"content-alchemist/server"
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -182,89 +183,8 @@ func ManualGenerate(w http.ResponseWriter, r *http.Request) {
 			textToProcess = repoReadme
 		}
 
-		// Prepare LLM config with multilingual instructions
-		llmConfig := reqBody.LLMConfig
-		if llmConfig == nil {
-			llmConfig = make(map[string]any)
-		}
-
-		// Add multilingual prompt instructions to the system message or create one
-		multilingualPrompt := server.BuildMultilingualPrompt(languageCodes)
-
-		// Handle messages in config
-		if messages, exists := llmConfig["messages"]; exists {
-			// Try different possible types for messages
-			switch msgSlice := messages.(type) {
-			case []map[string]any:
-				// Look for existing system message
-				systemMessageFound := false
-				for i, msg := range msgSlice {
-					if role, exists := msg["role"]; exists && role == "system" {
-						if content, exists := msg["content"]; exists {
-							msgSlice[i]["content"] = fmt.Sprintf("%s\n\n%s", content, multilingualPrompt)
-						} else {
-							msgSlice[i]["content"] = multilingualPrompt
-						}
-						systemMessageFound = true
-						break
-					}
-				}
-
-				// If no system message found, add one at the beginning
-				if !systemMessageFound {
-					systemMsg := map[string]any{
-						"role":    "system",
-						"content": multilingualPrompt,
-					}
-					msgSlice = append([]map[string]any{systemMsg}, msgSlice...)
-					llmConfig["messages"] = msgSlice
-				}
-			case []any:
-				// Handle []any type (common in JSON unmarshaling)
-				var convertedMessages []map[string]any
-				for _, msg := range msgSlice {
-					if msgMap, ok := msg.(map[string]any); ok {
-						convertedMessages = append(convertedMessages, msgMap)
-					}
-				}
-
-				// Look for existing system message
-				systemMessageFound := false
-				for i, msg := range convertedMessages {
-					if role, exists := msg["role"]; exists && role == "system" {
-						if content, exists := msg["content"]; exists {
-							convertedMessages[i]["content"] = fmt.Sprintf("%s\n\n%s", content, multilingualPrompt)
-						} else {
-							convertedMessages[i]["content"] = multilingualPrompt
-						}
-						systemMessageFound = true
-						break
-					}
-				}
-
-				// If no system message found, add one at the beginning
-				if !systemMessageFound {
-					systemMsg := map[string]any{
-						"role":    "system",
-						"content": multilingualPrompt,
-					}
-					convertedMessages = append([]map[string]any{systemMsg}, convertedMessages...)
-				}
-				llmConfig["messages"] = convertedMessages
-			default:
-				log.Printf("Warning: messages field has unexpected type: %T", messages)
-			}
-		} else {
-			// No messages exist, create system message
-			llmConfig["messages"] = []map[string]any{
-				{
-					"role":    "system",
-					"content": multilingualPrompt,
-				},
-			}
-		}
-
-		processedText, err := llm.ProcessWithProvider(textToProcess, reqBody.LLMProvider, llmConfig)
+		llmConfig := withMultilingualPrompt(reqBody.LLMConfig, languageCodes)
+		processedText, err := llm.ProcessWithProvider(context.Background(), textToProcess, reqBody.LLMProvider, llmConfig)
 		if err != nil {
 			log.Printf("Error processing text with LLM for URL %s (error type: %s): %v", url, ErrorTypeProcessingError, err)
 			response.DontAdded = append(response.DontAdded, url)
