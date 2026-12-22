@@ -3,6 +3,7 @@ package llm
 import (
 	"bytes"
 	"content-alchemist/config"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -10,7 +11,7 @@ import (
 	"time"
 )
 
-func MistralAPI(requestBody map[string]any) (string, error) {
+func MistralAPI(ctx context.Context, requestBody map[string]any) (string, error) {
 	apiKey := config.MISTRAL_TOKEN
 	if apiKey == "" {
 		return "", fmt.Errorf("MISTRAL_TOKEN is not set in configuration")
@@ -25,7 +26,7 @@ func MistralAPI(requestBody map[string]any) (string, error) {
 		return "", fmt.Errorf("failed to marshal request body: %w", err)
 	}
 
-	req, err := http.NewRequest("POST", "https://api.mistral.ai/v1/chat/completions", bytes.NewBuffer(jsonData))
+	req, err := http.NewRequestWithContext(ctx, "POST", "https://api.mistral.ai/v1/chat/completions", bytes.NewBuffer(jsonData))
 	if err != nil {
 		return "", fmt.Errorf("failed to create HTTP request: %w", err)
 	}

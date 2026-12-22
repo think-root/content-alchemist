@@ -355,6 +355,54 @@ If you don't provide a `messages` array, the server creates one with default mul
 }
 ```
 
+### /api/test-llm/
+
+**Endpoint:** `/think-root/api/test-llm/`
+
+**Method:** `POST`
+
+**Description:** Checks LLM settings without a real generation. Runs the same steps (multilingual instructions, provider call, cleanup, validation) on a built-in sample README, or on `https://github.com/cli/cli` when `use_direct_url` is true. Nothing is stored. Every call is one request to the LLM provider, limited to 75 seconds.
+
+**Request Parameters:** `llm_provider`, `llm_config` (`model` is required), `llm_output_language` and `use_direct_url`, with the same meaning as in `/api/auto-generate/`.
+
+**Request Example:**
+
+```json
+{
+  "llm_provider": "openrouter",
+  "llm_output_language": "en,uk",
+  "llm_config": {
+    "model": "google/gemini-4-hydrogen",
+    "reasoning_effort": "low",
+    "temperature": 0.1,
+    "messages": [{ "role": "system", "content": "Describe the repository in one line." }]
+  }
+}
+```
+
+**Response Examples:** a failed test is also answered with `200`; `status` tells the result.
+
+```json
+{
+  "status": "ok",
+  "text": "===(en)A command-line task manager...===(uk)Консольний менеджер завдань...===",
+  "duration_ms": 2140
+}
+```
+
+`step` is `provider` when the provider call failed and `validation` when the answer would be rejected by a real generation; the rejected answer is then in `text`. Credentials are removed from `error`.
+
+```json
+{
+  "status": "error",
+  "step": "provider",
+  "error": "OpenRouter API returned non-200 status code: 400, body: {...}",
+  "duration_ms": 310
+}
+```
+
+**Status codes:** `400` for invalid JSON, a missing model or invalid language codes, `401` without a valid token, `429` over the rate limit.
+
 ### /api/get-repository/
 
 **Endpoint:** `/think-root/api/get-repository/`
