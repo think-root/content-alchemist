@@ -1,6 +1,7 @@
 services:
   content-alchemist:
     container_name: content-alchemist
+    restart: unless-stopped
     image: content-alchemist:latest
     build:
       context: .
