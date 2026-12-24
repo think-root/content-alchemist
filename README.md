@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/github/license/think-root/content-alchemist?style=flat-square&color=blue)
 [![Go Report Card](https://goreportcard.com/badge/github.com/think-root/content-alchemist?style=flat-square)](https://goreportcard.com/report/github.com/think-root/content-alchemist)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/think-root/content-alchemist?style=flat-square)](https://github.com/think-root/content-alchemist)
-[![Deploy Status](https://img.shields.io/github/actions/workflow/status/think-root/content-maestro/deploy.yml?branch=main&label=Deploy&style=flat-square)](https://github.com/think-root/content-alchemist/actions/workflows/deploy.yml)
+[![Deploy Status](https://img.shields.io/github/actions/workflow/status/think-root/content-alchemist/deploy.yml?branch=main&label=Deploy&style=flat-square)](https://github.com/think-root/content-alchemist/actions/workflows/deploy.yml)
 [![Version](https://img.shields.io/github/v/release/think-root/content-alchemist?style=flat-square)](https://github.com/think-root/content-alchemist/releases)
 [![Changelog](https://img.shields.io/badge/changelog-view-blue?style=flat-square)](CHANGELOG.md)
 
@@ -26,14 +26,15 @@ This is a ready-made solution in the form of an API server that generates social
 
 ### Technology Stack
 
-- Go 1.23
+- Go 1.25
 - SQLite
 
 ## Installation
 
 ### Prerequisites
 
-- Go 1.23 or later
+- Go 1.25 or later
+- A C compiler (e.g. gcc): the SQLite driver is built with CGO
 - API key for at least one of the supported AI providers
 
   - Mistral AI [API](https://docs.mistral.ai/api/)
@@ -68,6 +69,11 @@ Create a **.env** file in the project root directory:
 # Required for API protection
 BEARER_TOKEN=<your token for API protection>
 SQLITE_DB_PATH=data/content-alchemist.db
+
+# Server settings (optional, the defaults are shown)
+SERVER_PORT=9111
+# Requests per minute per IP address
+RATE_LIMIT=5
 
 # Legacy PostgreSQL variables (keep for migration only)
 # POSTGRES_HOST=localhost
@@ -107,10 +113,12 @@ go build -o content-alchemist ./cmd/server/main.go
 ./content-alchemist
 ```
 
+The server listens on `http://localhost:9111` unless `SERVER_PORT` overrides it.
+
 ## API
 
 API documentation is available here: [API.md](API.md).
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the BSD 2-Clause License - see the [LICENSE](LICENSE) file for details.

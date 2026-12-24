@@ -19,7 +19,7 @@
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/manual-generate/' \
+  'http://localhost:9111/think-root/api/manual-generate/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -219,7 +219,7 @@ The `error_details` field is backward compatible:
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/auto-generate/' \
+  'http://localhost:9111/think-root/api/auto-generate/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -415,7 +415,7 @@ If you don't provide a `messages` array, the server creates one with default mul
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/get-repository/' \
+  'http://localhost:9111/think-root/api/get-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -449,7 +449,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/get-repository/' \
+  'http://localhost:9111/think-root/api/get-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -607,7 +607,7 @@ Note: This indicates raw multilingual text as stored.
 
 ```bash
 curl -X PATCH \
-  'http://localhost:8080/think-root/api/update-posted/' \
+  'http://localhost:9111/think-root/api/update-posted/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -646,7 +646,7 @@ curl -X PATCH \
 
 ```bash
 curl -X PATCH \
-  'http://localhost:8080/think-root/api/promote-repository/' \
+  'http://localhost:9111/think-root/api/promote-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -711,7 +711,7 @@ curl -X PATCH \
 
 ```bash
 curl -X PATCH \
-  'http://localhost:8080/think-root/api/update-repository-text/' \
+  'http://localhost:9111/think-root/api/update-repository-text/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -727,7 +727,7 @@ Response includes `available_languages` (for plain: ["uk"]) and omits `updated_l
 
 ```bash
 curl -X PATCH \
-  'http://localhost:8080/think-root/api/update-repository-text/' \
+  'http://localhost:9111/think-root/api/update-repository-text/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -743,7 +743,7 @@ Result in DB: only the `en` segment updated; other segments unchanged.
 
 ```bash
 curl -X PATCH \
-  'http://localhost:8080/think-root/api/update-repository-text/' \
+  'http://localhost:9111/think-root/api/update-repository-text/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -759,7 +759,7 @@ Result in DB: "===(uk)тут якийсь текст==="
 
 ```bash
 curl -X PATCH \
-  'http://localhost:8080/think-root/api/update-repository-text/' \
+  'http://localhost:9111/think-root/api/update-repository-text/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -856,7 +856,7 @@ Delete by ID:
 
 ```bash
 curl -X DELETE \
-  'http://localhost:8080/think-root/api/delete-repository/' \
+  'http://localhost:9111/think-root/api/delete-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -868,7 +868,7 @@ Delete by URL:
 
 ```bash
 curl -X DELETE \
-  'http://localhost:8080/think-root/api/delete-repository/' \
+  'http://localhost:9111/think-root/api/delete-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -981,7 +981,7 @@ Archive by ids:
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/archive-repository/' \
+  'http://localhost:9111/think-root/api/archive-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -993,7 +993,7 @@ Archive by urls:
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/archive-repository/' \
+  'http://localhost:9111/think-root/api/archive-repository/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -1096,7 +1096,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/archive-old-repositories/' \
+  'http://localhost:9111/think-root/api/archive-old-repositories/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -1170,7 +1170,7 @@ On a dry run `archive_id` is `0` and `date_archived` is `null`, because nothing 
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/backfill-metadata/' \
+  'http://localhost:9111/think-root/api/backfill-metadata/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
@@ -1229,7 +1229,7 @@ curl -X POST \
 
 ```bash
 curl -X POST \
-  'http://localhost:8080/think-root/api/get-archived-repositories/' \
+  'http://localhost:9111/think-root/api/get-archived-repositories/' \
   -H 'Authorization: Bearer <BEARER_TOKEN>' \
   -H 'Content-Type: application/json' \
   -d '{
