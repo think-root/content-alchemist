@@ -1,3 +1,15 @@
+# [3.11.0](https://github.com/think-root/content-alchemist/compare/v3.10.0...v3.11.0) (2026-12-24)
+
+
+### Bug Fixes
+
+* **server:** finish running requests before stopping ([a40329b](https://github.com/think-root/content-alchemist/commit/a40329b7e501409738af4777dc2fb3f3d720deb2))
+
+
+### Features
+
+* **llm:** add an endpoint to test LLM settings ([ae9d776](https://github.com/think-root/content-alchemist/commit/ae9d776088685796e829f36cca898adcfeeba7db))
+
 # [3.10.0](https://github.com/think-root/content-alchemist/compare/v3.9.1...v3.10.0) (2026-12-07)
 
 
