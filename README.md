@@ -5,7 +5,7 @@
 ![License](https://img.shields.io/github/license/think-root/content-alchemist?style=flat-square&color=blue)
 [![Go Report Card](https://goreportcard.com/badge/github.com/think-root/content-alchemist?style=flat-square)](https://goreportcard.com/report/github.com/think-root/content-alchemist)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/think-root/content-alchemist?style=flat-square)](https://github.com/think-root/content-alchemist)
-[![Deploy Status](https://img.shields.io/github/actions/workflow/status/think-root/content-alchemist/deploy.yml?branch=main&label=Deploy&style=flat-square)](https://github.com/think-root/content-alchemist/actions/workflows/deploy.yml)
+[![Deploy Status](https://img.shields.io/github/actions/workflow/status/think-root/content-alchemist/release-deploy.yml?branch=main&label=Deploy&style=flat-square)](https://github.com/think-root/content-alchemist/actions/workflows/release-deploy.yml)
 [![Version](https://img.shields.io/github/v/release/think-root/content-alchemist?style=flat-square)](https://github.com/think-root/content-alchemist/releases)
 [![Changelog](https://img.shields.io/badge/changelog-view-blue?style=flat-square)](CHANGELOG.md)
 

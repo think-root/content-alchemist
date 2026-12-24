@@ -2,15 +2,24 @@ name: Release and Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, X.Y.Z. Leave empty to take it from the commits."
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
 
 jobs:
-  release:
-    name: Release
-    uses: ./.github/workflows/release.yml
-    secrets: inherit
-
-  deploy:
-    name: Deploy
-    needs: release
-    uses: ./.github/workflows/deploy.yml
-    secrets: inherit
+  release-deploy:
+    uses: think-root/workflows/.github/workflows/release-deploy.yml@main
+    with:
+      version: ${{ inputs.version }}
+    secrets:
+      SSH_HOST: ${{ secrets.SSH_HOST }}
+      SSH_USER: ${{ secrets.SSH_USER }}
+      SSH_KEY: ${{ secrets.SSH_KEY }}
+      ENV_PROD: ${{ secrets.ENV_PROD }}
