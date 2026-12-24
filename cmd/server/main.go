@@ -2,11 +2,16 @@ package main
 
 import (
 	"content-alchemist/config"
+	"content-alchemist/server"
 	"content-alchemist/server/middlewares"
 	"content-alchemist/server/routers"
+	"context"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
+	"os/signal"
+	"syscall"
 
 	"github.com/go-chi/chi"
 	"github.com/go-chi/chi/middleware"
@@ -45,11 +50,18 @@ func main() {
 		r.Delete("/think-root/api/delete-repository/", routers.DeleteRepository)
 	})
 
+	// Docker sends SIGTERM to stop the container
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+
+	ln, err := net.Listen("tcp", ":"+config.SERVER_PORT)
+	if err != nil {
+		log.Fatalf("Server failed to start: %v", err)
+	}
 	log.Printf("Server listen on port %s (app version: %s)\n\n",
 		config.SERVER_PORT, config.APP_VERSION)
 
-	err := http.ListenAndServe(":"+config.SERVER_PORT, r)
-	if err != nil {
-		log.Fatalf("Server failed to start: %v", err)
+	if err := server.Serve(ctx, ln, r, server.ShutdownTimeout); err != nil {
+		log.Fatalf("Server failed: %v", err)
 	}
 }

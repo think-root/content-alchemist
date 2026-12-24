@@ -2,6 +2,8 @@ services:
   content-alchemist:
     container_name: content-alchemist
     restart: unless-stopped
+    # The server gives a running generation 120 seconds to finish
+    stop_grace_period: 130s
     image: content-alchemist:latest
     build:
       context: .
